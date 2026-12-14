@@ -4,7 +4,7 @@ import streamlit as st
 def initialize_session():
 
     defaults = {
-        "page": 0,
+        "page": 1,
         "filters": None,
         "ecart_type_national": None,
         "moyenne_nationale": None,
@@ -12,6 +12,8 @@ def initialize_session():
         "distance_departement_max": None,
         "df_ecart_type_moy_age": None,
         "proportion_nat_age": None,
+        "button_disabled_down": False,
+        "button_disabled_up": False,
     }
 
     for key, value in defaults.items():
@@ -19,6 +21,4 @@ def initialize_session():
         if key not in st.session_state:
             st.session_state[key] = value
 
-    # --- Etat de pagination ---rose
-    if "page" not in st.session_state:
-        st.session_state.page = 0
+    

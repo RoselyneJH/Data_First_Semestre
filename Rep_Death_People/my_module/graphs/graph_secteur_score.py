@@ -57,7 +57,7 @@ class ClsGraphScore:
 
     
     def render_graph_score(
-        self, page: int = 0
+        self, page: int = 1
     ) -> Tuple[go.Figure(), pd.DataFrame, str]:
         """
         Initialise le traitement du graph
@@ -76,8 +76,9 @@ class ClsGraphScore:
         # Alors secteur différent d'une ville ou bien departement = region (df_score=1)
         # vue region, departement, sinon graphe suivant :
         if len(self.df_score) >= 1 and not (self.origine_secteur == "origine_ville"):
-            # Alors on pagine
-            df_score = self.class_filtrage.liste_des_df_secteur[page]
+            # Alors on pagine             
+            df_score = self.class_filtrage.liste_des_df_secteur[page-1]
+            
             fig = go.Figure()
             if self.class_filtrage.nb_secteur_sans_deces_originaire > 0:
                 ce_nom_secteur = (
@@ -284,7 +285,7 @@ class ClsGraphScore:
     
     def render_graph_score_IMD(
         self,
-        page: int = 0,
+        page: int = 1,
         indicateur: str = "IMD",
         les_distances_sectorielles: pd.DataFrame = None,
     ) -> Tuple[go.Figure(), pd.DataFrame, str]:
@@ -310,7 +311,7 @@ class ClsGraphScore:
         # vue region, departement, sinon graphe suivant :
         if len(self.df_score) >= 1 and not (self.origine_secteur == "origine_ville"):
             # Alors on pagine
-            df_score = self.class_filtrage.liste_des_df_secteur[page]
+            df_score = self.class_filtrage.liste_des_df_secteur[page-1]
             fig = go.Figure()
             if self.class_filtrage.nb_secteur_sans_deces_originaire > 0:
                 ce_nom_secteur = (

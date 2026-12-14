@@ -232,7 +232,7 @@ class ClsGraphScoreAge:
 
         if not vision_ville:
 
-            df_score_ = self.class_filtrage.liste_des_df_secteur[page]
+            df_score_ = self.class_filtrage.liste_des_df_secteur[page-1]
             df_score = df_score_.sort_values(self.nom_secteur, ascending=False).copy()
 
             ordre_cls_age = ["0-1", "1-20", "20-35", "35-50", "50-65", "65-90", "90+"]
@@ -518,7 +518,7 @@ class ClsGraphScoreAge:
 
         if not vision_ville:
 
-            df_score_ = self.class_filtrage.liste_des_df_secteur[page]
+            df_score_ = self.class_filtrage.liste_des_df_secteur[page-1] # rose
             df_score = df_score_.sort_values(self.nom_secteur, ascending=False).copy()
 
             ordre_cls_age = ["0-1", "1-20", "20-35", "35-50", "50-65", "65-90", "90+"]
@@ -548,7 +548,7 @@ class ClsGraphScoreAge:
             # Liste des Secteurs
             sectors = df_heatmap.index.tolist()
 
-            if secteurs_mobiles:
+            if  secteurs_mobiles:
                 # Top n des cellules
                 top_cells = df_heatmap.stack().nlargest(top_n)
                 classes_extreme = mean_col[mean_col == mean_col.max()].index.tolist()

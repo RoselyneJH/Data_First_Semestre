@@ -14,9 +14,36 @@ CST_ORIGINE_VILLE = "origine_ville"
 CST_ORIGINE_DEPARTEMENT = "origine_departement"
 CST_ORIGINE_REGION = "origine_region"
 CST_ORIGINE_NATIONAL = "origine_nationale"
+CST_BUTTON_DOWN = "button_down"
+CST_BUTTON_UP = "button_up"
 agglomeration = False
 
 
+# 2. Définir une fonction de rappel (callback) lors du clic
+def au_clic(nb_nombre_page:int, nom_button:str = CST_BUTTON_DOWN):
+    #if nom_button ==CST_BUTTON_DOWN:
+    st.session_state.button_disabled_down = (
+                True
+                if (st.session_state.page )>= nb_nombre_page-1
+                else False
+    )  
+    #else:
+    st.session_state.button_disabled_up = (
+                True 
+                if (st.session_state.page )== 1 
+                else False
+    )
+     
+# Action du bouton 2
+def decrementer(nb_nombre_page:int):
+    st.session_state.page -= 1
+
+    st.session_state.button_disabled_down = (
+                True
+                if (st.session_state.page )>= nb_nombre_page-1
+                else False
+    ) 
+    
 
 def afficher_sidebar_ph(
     df_grp: pd.DataFrame,
@@ -298,7 +325,7 @@ def afficher_sidebar_ph(
 
         nom_secteur = "nom_departement_deces"
 
-        origine_secteur = CST_ORIGINE_DEPARTEMENT#"origine_departement"
+        origine_secteur = CST_ORIGINE_REGION # "origine_departement" je viens de le changer
         # pour savoir à quel niveau hierarchique
         niveau_hierarchique = CST_ORIGINE_REGION
 
@@ -317,7 +344,7 @@ def afficher_sidebar_ph(
 
         nom_secteur = "nom_region_deces"
 
-        origine_secteur = "origine_nationale"
+        origine_secteur = CST_ORIGINE_NATIONAL ##
         # pour savoir à quel niveau hierarchique
         niveau_hierarchique = CST_ORIGINE_NATIONAL
 
@@ -350,8 +377,8 @@ def afficher_sidebar_ph(
     }
  
 def afficher_sidebar_pb(
-        df_grp: pd.DataFrame,
-        df: pd.DataFrame,
+        #df_grp: pd.DataFrame,
+        #df: pd.DataFrame,
         df_map: pd.DataFrame,
         origine_secteur: str,
         ce_graph_TAFV: graph_score,
@@ -365,10 +392,9 @@ def afficher_sidebar_pb(
     
     # -------------------------------------------------------------------------------------
     # PAGINATION
-
     # je fais apparaitre uniquement dans une vue nat, region ou departement
     if origine_secteur != CST_ORIGINE_VILLE :
-
+        la_page = st.session_state.page
         # Boutons de navigation
         with st.sidebar.container(
             border=False,
@@ -376,40 +402,52 @@ def afficher_sidebar_pb(
         ):
             col1, col12, col3, col13, col4 = st.columns(
                 [0.35, 0.1, 0.42, 0.1, 0.35]
-            )  #
+            )  
+            print(" session_state ",st.session_state.page)
+            # etat des boutons 
+            au_clic(ce_graph_TAFV.nombre_de_page)
+              
             with col1:
-                be_disabled = (
-                    True
-                    if st.session_state.page == ce_graph_TAFV.nombre_de_page - 1
-                    else False
-                )
+              
                 if (
                     st.button(
                         "⬅️",
-                        disabled=be_disabled,
+                        disabled=st.session_state.button_disabled_down,
                         use_container_width='stretch',
                         help="Secteurs à mortalité faible",
+                        on_click=au_clic(ce_graph_TAFV.nombre_de_page),
                     )
-                    and not be_disabled
                 ):
+                    print("butoon cliqué DOWN",st.session_state.page)
                     st.session_state.page += 1
-
-            with col3:
-                st.info(f"{st.session_state.page + 1} / {ce_graph_TAFV.nombre_de_page}")
-
+                    la_page = max(la_page, st.session_state.page)    
+            
             with col4:
-                be_disabled = True if st.session_state.page == 0 else False
+                # etat des boutons 
+                au_clic(ce_graph_TAFV.nombre_de_page)
+                    
                 if st.button(
                     "➡️",
-                    disabled=be_disabled,
+                    disabled=st.session_state.button_disabled_up,
                     use_container_width='stretch',
                     help="Secteurs à mortalité forte",
-                ):  # type: ignore
+                    on_click=au_clic(ce_graph_TAFV.nombre_de_page),              
+                ):  #
+                    print("butoon cliqué UP", st.session_state.page)
                     st.session_state.page -= 1
+                    # au_clic(ce_graph_TAFV.nombre_de_page,CST_BUTTON_UP)
+                    la_page = min(st.session_state.page, ce_graph_TAFV.nombre_de_page)
+            
+            # Mettre la description du bloc central ici afin de traiter les evenements
+            # d'abord puis affichage de la page visualisée à postériori
+            with col3:
+                #Si incrément, alors on restitue l'incrément sinon on restitue la sauvegarde                
+                st.info(f"{la_page } / {ce_graph_TAFV.nombre_de_page}")
 
-        st.session_state.page = max(0, st.session_state.page)
-        st.session_state.page = min(st.session_state.page, ce_graph_TAFV.nombre_de_page)
 
+        #st.session_state.page = max(0, st.session_state.page) # ROSE
+        #st.session_state.page = min(st.session_state.page, ce_graph_TAFV.nombre_de_page) # ROSE
+        
     # faire un petit espace pour eviter d'interargir avec la map et les boutons
     st.sidebar.space(size="xxsmall")
 

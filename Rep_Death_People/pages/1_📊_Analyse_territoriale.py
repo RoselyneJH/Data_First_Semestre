@@ -27,7 +27,6 @@ from components.sidebar import(
     CST_ORIGINE_REGION,
     CST_ORIGINE_NATIONAL,
 )
-#from components.sidebar import afficher_sidebar_pb
 
 #from utils.filters import appliquer_filtres
 
@@ -193,49 +192,67 @@ current_filters = (
     les_distances_sectorielles,
 ) = statistique_sur_secteur(df_fnl_m, nom_secteur, origine_secteur)
 
-if current_filters != st.session_state.filters or "filters" not in st.session_state:
+if "filters" not in st.session_state:
     st.session_state.filters = current_filters
-    if current_filters != st.session_state.filters:
-        
-        st.session_state.page = 0  # reset pagination
-
-    # Ici tu refais les calculs nécessaires
     if (
-            origine_secteur == "origine_nationale"
-        ):  # nous sommes sur une posture nationale pour laquelle
-            # nous calculons l'ecart-type et la moyenne de la distance (cas de modification filtes)
-            le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
-                moyenne_ecart_type_national(df_fnl_m)
-            )
-            st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
-            st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
-            st.session_state.distance_departement_min = le_df_ecart_type_moy[
-                "distance_dep_min"
-            ]
-            st.session_state.distance_departement_max = le_df_ecart_type_moy[
-                "distance_dep_max"
-            ]
-            st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
-            st.proportion_nat_age = les_proportions_age.copy(True)
-            st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
-            st.session_state.les_distances_sectorielles = les_distances_sectorielles
-            st.session_state.genre = choix_genre
+        origine_secteur == "origine_nationale"
+    ):  # nous sommes sur une posture nationale pour laquelle
+        # nous calculons l'ecart-type et la moyenne de la distance (cas de relance de l'application)
+        le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
+            moyenne_ecart_type_national(df_fnl_m)
+        )
+        st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
+        st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
+        st.session_state.distance_departement_min = le_df_ecart_type_moy[
+            "distance_dep_min"
+        ]
+        st.session_state.distance_departement_max = le_df_ecart_type_moy[
+            "distance_dep_max"
+        ]
+        st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
+        st.proportion_nat_age = les_proportions_age.copy(True)
+        st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
+        st.session_state.les_distances_sectorielles = les_distances_sectorielles
+        st.session_state.genre = choix_genre
+        
+
+
+if current_filters != st.session_state.filters:
+    st.session_state.filters = current_filters
+    st.session_state.page = 1 #0  # reset pagination
+    if (
+        origine_secteur == "origine_nationale"
+    ):  # nous sommes sur une posture nationale pour laquelle
+        # nous calculons l'ecart-type et la moyenne de la distance (cas de modification filtes)
+        le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
+            moyenne_ecart_type_national(df_fnl_m)
+        )
+        st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
+        st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
+        st.session_state.distance_departement_min = le_df_ecart_type_moy[
+            "distance_dep_min"
+        ]
+        st.session_state.distance_departement_max = le_df_ecart_type_moy[
+            "distance_dep_max"
+        ]
+        st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
+        st.proportion_nat_age = les_proportions_age.copy(True)
+        st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
+        st.session_state.les_distances_sectorielles = les_distances_sectorielles
+        st.session_state.genre = choix_genre
+
 
 # ==========================
 # SIDEBAR PARTIE BASSE
 # ==========================
 
-# -------------------------------------------------------------------------------------
-    # PAGINATION
-
 ce_graph_TAFV = graph_score(df_fnl_m, nom_secteur, origine_secteur,
                             st.session_state.ecart_type_national.loc[0],
                             st.session_state.moyenne_nationale.loc[0])
 
-
 afficher_sidebar_pb(
-    df_grp=df_grp,
-    df=df,
+    #df_grp=df_grp,
+    #df=df,
     df_map = df_map,
     origine_secteur=origine_secteur,
     ce_graph_TAFV=ce_graph_TAFV,
@@ -527,13 +544,13 @@ with tabGraphAnalyse:
         origine_secteur,
         st.session_state.df_ecart_type_moy_age,
     )
-
+    # Mobile
     fig_score_IMD_age_mobile = ce_graph_IMD_age.render_graph_score_age_IMD(
-        True, page=st.session_state.page, indicateur="mobilite_secteur"
-    )
-
-    fig_score_IMD_age_inertie = ce_graph_IMD_age.render_graph_score_age_IMD(
         False, page=st.session_state.page, indicateur="mobilite_secteur"
+    )
+    # inertie
+    fig_score_IMD_age_inertie = ce_graph_IMD_age.render_graph_score_age_IMD(
+        True, page=st.session_state.page, indicateur="mobilite_secteur"
     )
 
     with st.container(border=True):
@@ -718,7 +735,7 @@ with tabGraphAnalyse:
                                         """,
                                         unsafe_allow_html=True,
                                     )
-                    if not origine_secteur == CST_ORIGINE_VILLE:#"origine_ville":
+                    if not origine_secteur == CST_ORIGINE_VILLE:
                         tab12I, tab12I_ = st.tabs(
                             ["📈 Top 5 Mobilité", "📊 Top 5 Inertie"]
                         )
@@ -731,7 +748,7 @@ with tabGraphAnalyse:
                             width="stretch",
                             key="Graphe_age_IMD",
                         )
-                    if not origine_secteur == CST_ORIGINE_VILLE:#"origine_ville":
+                    if not origine_secteur == CST_ORIGINE_VILLE:
                         with tab12I_: #
                             st.plotly_chart(
                                 fig_score_IMD_age_inertie,

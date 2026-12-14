@@ -49,7 +49,7 @@ class ClsScorePourViz:
         # une liste de dataframe
         self.liste_df_cumul_secteur = []
         # nombre de pages
-        self.pages = 0
+        self.pages = 1
         # Indicateur traité
         self.analyse_TAFV=True
        
