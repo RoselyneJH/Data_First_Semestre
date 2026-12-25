@@ -151,105 +151,106 @@ filtres = afficher_sidebar_ph(
 # APPLICATION DES FILTRES
 # ==========================
 
-region_selected = filtres["region"]
-departement_selected = filtres["departement"]
-ville_selected = filtres["ville"]
-start = filtres["age_min"]
-end = filtres["age_max"]
-origine_secteur = filtres["origine_secteur"]
-nom_secteur = filtres["nom_secteur"]
-choix_genre = filtres["genre"]
-df_map = filtres["df_map"]
-hover_col = filtres["hover_col"]
-size_col = filtres["size_col"]
-geojson_filtered = filtres["geojson_filtered"]
-center_lat = filtres["center_lat"] 
-center_lon = filtres["center_lon"] 
-df_fnl_m =filtres['df_fnl_m']
-niveau_hierarchique = filtres['niveau_hierarchique']
-restitution_des_valeurs = filtres['restitution_des_valeurs']
+if filtres['restitution_des_valeurs']:
+    region_selected = filtres["region"]
+    departement_selected = filtres["departement"]
+    ville_selected = filtres["ville"]
+    start = filtres["age_min"]
+    end = filtres["age_max"]
+    origine_secteur = filtres["origine_secteur"]
+    nom_secteur = filtres["nom_secteur"]
+    choix_genre = filtres["genre"]
+    df_map = filtres["df_map"]
+    hover_col = filtres["hover_col"]
+    size_col = filtres["size_col"]
+    geojson_filtered = filtres["geojson_filtered"]
+    center_lat = filtres["center_lat"] 
+    center_lon = filtres["center_lon"] 
+    df_fnl_m =filtres['df_fnl_m']
+    niveau_hierarchique = filtres['niveau_hierarchique']
+    restitution_des_valeurs = filtres['restitution_des_valeurs']
 
-current_filters = (
-    region_selected,
-    departement_selected,
-    ville_selected,
-    start,
-    end,
-)
+    current_filters = (
+        region_selected,
+        departement_selected,
+        ville_selected,
+        start,
+        end,
+    )
 
-(
-    pc_o,
-    pc_e,
-    ind_tafv,
-    distance_lng_sum_prc,
-    moy_age_o,
-    moy_age_e,
-    dis_med_o,
-    dis_med_e,
-    les_proportions_age,
-    les_proportions_EXO_age,
-    les_distances_sectorielles,
-) = statistique_sur_secteur(df_fnl_m, nom_secteur, origine_secteur)
+    (
+        pc_o,
+        pc_e,
+        ind_tafv,
+        distance_lng_sum_prc,
+        moy_age_o,
+        moy_age_e,
+        dis_med_o,
+        dis_med_e,
+        les_proportions_age,
+        les_proportions_EXO_age,
+        les_distances_sectorielles,
+    ) = statistique_sur_secteur(df_fnl_m, nom_secteur, origine_secteur)
 
-if "filters" not in st.session_state:
-    st.session_state.filters = current_filters
-    if (
-        origine_secteur == "origine_nationale"
-    ):  # nous sommes sur une posture nationale pour laquelle
-        # nous calculons l'ecart-type et la moyenne de la distance (cas de relance de l'application)
-        le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
-            moyenne_ecart_type_national(df_fnl_m)
-        )
-        st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
-        st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
-        st.session_state.distance_departement_min = le_df_ecart_type_moy[
-            "distance_dep_min"
-        ]
-        st.session_state.distance_departement_max = le_df_ecart_type_moy[
-            "distance_dep_max"
-        ]
-        st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
-        st.proportion_nat_age = les_proportions_age.copy(True)
-        st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
-        st.session_state.les_distances_sectorielles = les_distances_sectorielles
-        st.session_state.genre = choix_genre
-        
-
-
-if current_filters != st.session_state.filters:
-    st.session_state.filters = current_filters
-    st.session_state.page = 1 #0  # reset pagination
-    if (
-        origine_secteur == "origine_nationale"
-    ):  # nous sommes sur une posture nationale pour laquelle
-        # nous calculons l'ecart-type et la moyenne de la distance (cas de modification filtes)
-        le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
-            moyenne_ecart_type_national(df_fnl_m)
-        )
-        st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
-        st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
-        st.session_state.distance_departement_min = le_df_ecart_type_moy[
-            "distance_dep_min"
-        ]
-        st.session_state.distance_departement_max = le_df_ecart_type_moy[
-            "distance_dep_max"
-        ]
-        st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
-        st.proportion_nat_age = les_proportions_age.copy(True)
-        st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
-        st.session_state.les_distances_sectorielles = les_distances_sectorielles
-        st.session_state.genre = choix_genre
+    if "filters" not in st.session_state:
+        st.session_state.filters = current_filters
+        if (
+            origine_secteur == "origine_nationale"
+        ):  # nous sommes sur une posture nationale pour laquelle
+            # nous calculons l'ecart-type et la moyenne de la distance (cas de relance de l'application)
+            le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
+                moyenne_ecart_type_national(df_fnl_m)
+            )
+            st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
+            st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
+            st.session_state.distance_departement_min = le_df_ecart_type_moy[
+                "distance_dep_min"
+            ]
+            st.session_state.distance_departement_max = le_df_ecart_type_moy[
+                "distance_dep_max"
+            ]
+            st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
+            st.proportion_nat_age = les_proportions_age.copy(True)
+            st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
+            st.session_state.les_distances_sectorielles = les_distances_sectorielles
+            st.session_state.genre = choix_genre
+            
 
 
-# ==========================
-# SIDEBAR PARTIE BASSE
-# ==========================
+    if current_filters != st.session_state.filters:
+        st.session_state.filters = current_filters
+        st.session_state.page = 1 #0  # reset pagination
+        if (
+            origine_secteur == "origine_nationale"
+        ):  # nous sommes sur une posture nationale pour laquelle
+            # nous calculons l'ecart-type et la moyenne de la distance (cas de modification filtes)
+            le_df_ecart_type_moy, le_df_ecart_type_moy_age = (
+                moyenne_ecart_type_national(df_fnl_m)
+            )
+            st.session_state.ecart_type_national = le_df_ecart_type_moy["std_distance"]
+            st.session_state.moyenne_nationale = le_df_ecart_type_moy["moy_distance"]
+            st.session_state.distance_departement_min = le_df_ecart_type_moy[
+                "distance_dep_min"
+            ]
+            st.session_state.distance_departement_max = le_df_ecart_type_moy[
+                "distance_dep_max"
+            ]
+            st.session_state.df_ecart_type_moy_age = le_df_ecart_type_moy_age
+            st.proportion_nat_age = les_proportions_age.copy(True)
+            st.proportion_EXO_nat_age = les_proportions_EXO_age.copy(True)
+            st.session_state.les_distances_sectorielles = les_distances_sectorielles
+            st.session_state.genre = choix_genre
 
-ce_graph_TAFV = graph_score(df_fnl_m, nom_secteur, origine_secteur,
-                            st.session_state.ecart_type_national.loc[0],
-                            st.session_state.moyenne_nationale.loc[0])
 
-if restitution_des_valeurs:
+    # ==========================
+    # SIDEBAR PARTIE BASSE
+    # ==========================
+
+    ce_graph_TAFV = graph_score(df_fnl_m, nom_secteur, origine_secteur,
+                                st.session_state.ecart_type_national.loc[0],
+                                st.session_state.moyenne_nationale.loc[0])
+
+#if restitution_des_valeurs:
     afficher_sidebar_pb(
         df_map = df_map,
         origine_secteur=origine_secteur,

@@ -366,6 +366,10 @@ def afficher_sidebar_ph(
         "df_fnl_m": df_fnl_m,
         "restitution_des_valeurs": restitution_des_valeurs,
         }
+    else:
+    # Pas de restitution de valeur
+        return {"restitution_des_valeurs": restitution_des_valeurs,
+    }
  
 def afficher_sidebar_pb(
         df_map: pd.DataFrame,
