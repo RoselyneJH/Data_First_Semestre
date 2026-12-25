@@ -260,10 +260,10 @@ class ClsScorePourViz:
         # identifier le nombre de page max
         page_max = df_cumul_secteur_["rang_deces"].max() // PAGE_SIZE + reste
 
-        # Mais je dois plafonner le nmbre de pages car j'ai des pbs de performance à 3 oiu moins selon cas
+        # Mais je dois plafonner le nmbre de pages car j'ai des pbs de performance à 3 ou moins selon cas
         self.pages = page_max if page_max <= 3 else 3
 
-        # Chargement de la liste des dataframes  pour simuler les differentes pages
+        # Chargement de la liste des dataframes pour simuler les differentes pages
         p = 1
         for i in range(1, self.pages + 1):
             self.liste_df_cumul_secteur.append(
@@ -277,7 +277,7 @@ class ClsScorePourViz:
         self.df_cumul_secteur = df_cumul_secteur
         self.nb_origine = nb_origine
         # recupère le nombre de secteur sans deces originaire
-        self._nb_secteur_sans_deces_originaire = self.df_cumul_secteur[
+        self._nb_secteur_sans_deces_originaire = self.df_cumul_secteur[ 
             self.df_cumul_secteur[self.nb_origine] == 0
         ].shape[0]
 

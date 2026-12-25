@@ -69,7 +69,7 @@ class ClsGraphScore:
                 fig : une figure, graphe
                 df  : dataframe
         """
-        height_val = CST_HEIGHT_VAL #580
+        height_val = CST_HEIGHT_VAL 
         texte_sur_secteur_sans_deces_originaire = ""
         
         # graphe :
@@ -78,6 +78,8 @@ class ClsGraphScore:
         if len(self.df_score) >= 1 and not (self.origine_secteur == "origine_ville"):
             # Alors on pagine             
             df_score = self.class_filtrage.liste_des_df_secteur[page-1]
+            # Faire apparaitre le bon rang par page et non le rang pour toutes les pages
+            df_score["rang_TAFV"] = df_score["TAFV"].rank(ascending=False)
             
             fig = go.Figure()
             if self.class_filtrage.nb_secteur_sans_deces_originaire > 0:
@@ -117,10 +119,10 @@ class ClsGraphScore:
                         ),
                         size=df_score_[
                             self.nb_deces
-                        ],  # df_score[nb_non_origine], # affiche la taille en fonction de cette valeur
+                        ], 
                         color=df_score_[
                             self.nb_deces
-                        ],  # +df_score[nb_non_origine] , # affiche la couleur en fonction de cette valeur
+                        ],  
                         showscale=True,  # affiche la colorbar
                         sizemode="area",  # defini la zone d'utilisation homogenéité des marqueurs par defaut cette valeur
                         sizeref=2.0 * max(df_score_[self.nb_deces]) / (40.0**2),
@@ -286,7 +288,7 @@ class ClsGraphScore:
     def render_graph_score_IMD(
         self,
         page: int = 1,
-        indicateur: str = "IMD",
+        indicateur: str = "IMD", 
         les_distances_sectorielles: pd.DataFrame = None,
     ) -> Tuple[go.Figure(), pd.DataFrame, str]:
         """
@@ -306,12 +308,15 @@ class ClsGraphScore:
         if indicateur == "IMD":
             le_titre = "Mobilité différentielle (IMD)"  #  
 
-        # graphe :
+        # graphe : 
         # Alors secteur différent d'une ville ou bien departement = region (df_score=1)
         # vue region, departement, sinon graphe suivant :
         if len(self.df_score) >= 1 and not (self.origine_secteur == "origine_ville"):
             # Alors on pagine
             df_score = self.class_filtrage.liste_des_df_secteur[page-1]
+            # Faire apparaitre le bon rang par page et non le rang pour toutes les pages
+            df_score["rang_IMD"] = df_score["IMD"].rank(ascending=False)
+
             fig = go.Figure()
             if self.class_filtrage.nb_secteur_sans_deces_originaire > 0:
                 ce_nom_secteur = (
@@ -339,7 +344,7 @@ class ClsGraphScore:
                 fig.add_scatter(
                     y=df_score_[self.nom_secteur],
                     x=df_score_[indicateur],
-                    text=df_score_["rang_IMD"] ,#df_score_[self.nom_secteur],  # colonne à afficher
+                    text=df_score_["rang_IMD"] , 
                     hoverinfo="text+x+y",  # ce qui apparaît
                     mode="markers",
                     marker=dict(
@@ -350,10 +355,10 @@ class ClsGraphScore:
                         ),
                         size=df_score_[
                             self.nb_deces
-                        ],  # df_score[nb_non_origine], # affiche la taille en fonction de cette valeur
+                        ],   
                         color=df_score_[
                             self.nb_deces
-                        ],  # +df_score[nb_non_origine] , # affiche la couleur en fonction de cette valeur
+                        ],   
                         showscale=True,  # affiche la colorbar
                         sizemode="area",  # defini la zone d'utilisation homogenéité des marqueurs par defaut cette valeur
                         sizeref=2.0 * max(df_score_[self.nb_deces]) / (40.0**2),
