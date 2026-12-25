@@ -94,8 +94,7 @@ def apply_styles():
             font-size: 1.15em !important;
             vertical-align: -0.15em !important;
         }
-
-       
+      
 
         /* Icônes dans les options des boutons radio */
         .stRadio label span[style*="Material Symbols Rounded"] {
@@ -136,7 +135,7 @@ def apply_styles():
             font-size: 0.95em !important;
             vertical-align: -0.12em !important;
         }
-
+        
         </style>
         """,
         unsafe_allow_html=True,
